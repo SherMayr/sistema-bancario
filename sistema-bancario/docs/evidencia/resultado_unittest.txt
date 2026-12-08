@@ -1,0 +1,16 @@
+test_cp01_apertura_en_cero (pruebas.PruebasBanco.test_cp01_apertura_en_cero) ... ok
+test_cp02_nombre_incompleto (pruebas.PruebasBanco.test_cp02_nombre_incompleto) ... ok
+test_cp03_buscar_por_numero (pruebas.PruebasBanco.test_cp03_buscar_por_numero) ... ok
+test_cp04_deposito_valido (pruebas.PruebasBanco.test_cp04_deposito_valido) ... ok
+test_cp05_retiro_valido (pruebas.PruebasBanco.test_cp05_retiro_valido) ... ok
+test_cp06_importes_invalidos (pruebas.PruebasBanco.test_cp06_importes_invalidos) ... ok
+test_cp07_saldo_insuficiente (pruebas.PruebasBanco.test_cp07_saldo_insuficiente) ... ok
+test_cp08_cuenta_inexistente (pruebas.PruebasBanco.test_cp08_cuenta_inexistente) ... ok
+test_cp09_retiro_total_deja_cero (pruebas.PruebasBanco.test_cp09_retiro_total_deja_cero) ... ok
+test_cp10_fallo_al_registrar_revierte_el_saldo (pruebas.PruebasBanco.test_cp10_fallo_al_registrar_revierte_el_saldo) ... ok
+test_cp11_persistencia_al_reiniciar (pruebas.PruebasBanco.test_cp11_persistencia_al_reiniciar) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.037s
+
+OK
