@@ -1,9 +1,9 @@
 """Interfaz gráfica con Tkinter. Solo captura datos y muestra resultados."""
-import sqlite3
 import tkinter as tk
 from tkinter import messagebox, ttk
 
 from banco import ErrorBancario, formatear_dinero
+from datos import ErrorDatos
 
 
 class AplicacionBancaria(ttk.Frame):
@@ -119,7 +119,7 @@ class AplicacionBancaria(ttk.Frame):
         except ErrorBancario as error:
             self._avisar(str(error), es_error=True)
             messagebox.showwarning("Operación rechazada", str(error))
-        except sqlite3.Error as error:
+        except ErrorDatos as error:
             self._avisar("Error en la base de datos.", es_error=True)
             messagebox.showerror("Error de base de datos",
                                  f"No se completó la operación.\n\n{error}")

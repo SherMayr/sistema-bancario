@@ -21,24 +21,41 @@ CREATE TABLE IF NOT EXISTS movimientos (
 """
 
 
+class ErrorDatos(Exception):
+    """Falló la lectura o escritura de los datos."""
+
+
+class NumeroDuplicado(ErrorDatos):
+    """Ya existe una cuenta con ese número."""
+
+
 class RepositorioBanco:
     """Lee y escribe cuentas y movimientos."""
 
     def __init__(self, ruta_bd):
         # isolation_level=None: las transacciones se controlan explícitamente.
-        """Abre (o crea) la base de datos y sus tablas."""
-        self._conexion = sqlite3.connect(str(ruta_bd), isolation_level=None)
-        self._conexion.row_factory = sqlite3.Row
-        self._conexion.execute("PRAGMA foreign_keys = ON")
-        self._conexion.executescript(ESQUEMA)
+        try:
+            self._conexion = sqlite3.connect(str(ruta_bd), isolation_level=None)
+            self._conexion.row_factory = sqlite3.Row
+            self._conexion.execute("PRAGMA foreign_keys = ON")
+            self._conexion.executescript(ESQUEMA)
+        except sqlite3.Error as error:
+            raise ErrorDatos(str(error)) from error
+
+    def _ejecutar(self, sql, parametros=()):
+        """Ejecuta una consulta parametrizada y traduce los errores de SQLite."""
+        try:
+            return self._conexion.execute(sql, parametros).fetchall()
+        except sqlite3.Error as error:
+            raise ErrorDatos(str(error)) from error
 
     @contextmanager
     def transaccion(self):
         """Confirma todo si no hay errores; en caso contrario revierte todo."""
-        self._conexion.execute("BEGIN IMMEDIATE")
+        self._ejecutar("BEGIN IMMEDIATE")
         try:
             yield
-            self._conexion.execute("COMMIT")
+            self._ejecutar("COMMIT")
         except BaseException:
             if self._conexion.in_transaction:
                 self._conexion.execute("ROLLBACK")
@@ -46,34 +63,37 @@ class RepositorioBanco:
 
     def insertar_cuenta(self, numero, titular):
         """Guarda una cuenta nueva con saldo cero."""
-        self._conexion.execute(
+        if self.obtener_cuenta(numero) is not None:
+            raise NumeroDuplicado("El número de cuenta ya existe.")
+        self._ejecutar(
             "INSERT INTO cuentas (numero, titular, saldo_centavos) VALUES (?, ?, 0)",
             (numero, titular),
         )
 
     def obtener_cuenta(self, numero):
         """Devuelve la fila de una cuenta o None."""
-        return self._conexion.execute(
+        filas = self._ejecutar(
             "SELECT numero, titular, saldo_centavos FROM cuentas WHERE numero = ?",
             (numero,),
-        ).fetchone()
+        )
+        return filas[0] if filas else None
 
     def listar_cuentas(self):
         """Devuelve todas las filas de cuentas."""
-        return self._conexion.execute(
+        return self._ejecutar(
             "SELECT numero, titular, saldo_centavos FROM cuentas ORDER BY titular, numero"
-        ).fetchall()
+        )
 
     def actualizar_saldo(self, numero, saldo_centavos):
         """Escribe el nuevo saldo en centavos."""
-        self._conexion.execute(
+        self._ejecutar(
             "UPDATE cuentas SET saldo_centavos = ? WHERE numero = ?",
             (saldo_centavos, numero),
         )
 
     def insertar_movimiento(self, numero, tipo, importe_centavos, fecha):
         """Registra un movimiento."""
-        self._conexion.execute(
+        self._ejecutar(
             "INSERT INTO movimientos (numero_cuenta, tipo, importe_centavos, fecha) "
             "VALUES (?, ?, ?, ?)",
             (numero, tipo, importe_centavos, fecha),
@@ -81,11 +101,11 @@ class RepositorioBanco:
 
     def listar_movimientos(self, numero):
         """Devuelve los movimientos de una cuenta, del más reciente al más antiguo."""
-        return self._conexion.execute(
+        return self._ejecutar(
             "SELECT numero_cuenta, tipo, importe_centavos, fecha FROM movimientos "
             "WHERE numero_cuenta = ? ORDER BY id DESC",
             (numero,),
-        ).fetchall()
+        )
 
     def cerrar(self):
         """Cierra la conexión."""

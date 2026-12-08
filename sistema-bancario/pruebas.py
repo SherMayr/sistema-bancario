@@ -5,11 +5,13 @@ El código CPxx de cada prueba corresponde al caso de docs/PRUEBAS.md.
 import sqlite3
 import tempfile
 import unittest
+from contextlib import closing
 from pathlib import Path
+from unittest.mock import patch
 
 from banco import (CuentaInexistente, ImporteInvalido, NombreInvalido,
                    SaldoInsuficiente, ServicioBancario)
-from datos import RepositorioBanco
+from datos import ErrorDatos, RepositorioBanco
 
 
 class PruebasBanco(unittest.TestCase):
@@ -92,12 +94,24 @@ class PruebasBanco(unittest.TestCase):
         self.assertEqual(self.estado(), (0, 3))
 
     def test_cp10_fallo_al_registrar_revierte_el_saldo(self):
-        def fallar(*_):
-            raise sqlite3.OperationalError("fallo simulado")
-        self.repo.insertar_movimiento = fallar
-        with self.assertRaises(sqlite3.OperationalError):
+        # Un disparador hace que SQLite rechace el movimiento de verdad.
+        with closing(sqlite3.connect(str(self.ruta))) as conexion:
+            conexion.execute("CREATE TRIGGER fallo BEFORE INSERT ON movimientos "
+                             "BEGIN SELECT RAISE(ABORT, 'fallo simulado'); END")
+            conexion.commit()
+        with self.assertRaises(ErrorDatos):
             self.banco.depositar(self.numero, "50")
         self.assertEqual(self.estado(), (0, 0))
+
+    def test_cp12_importe_sin_cero_inicial(self):
+        self.banco.depositar(self.numero, ".50")
+        self.assertEqual(self.estado(), (50, 1))
+
+    def test_numero_repetido_genera_otro(self):
+        repetido = int(self.numero) - 10**9
+        with patch("banco.secrets.randbelow", side_effect=[repetido, repetido + 1]):
+            otra = self.banco.abrir_cuenta("Luis Mora")
+        self.assertNotEqual(otra.numero, self.numero)
 
     def test_cp11_persistencia_al_reiniciar(self):
         self.banco.depositar(self.numero, "75.25")

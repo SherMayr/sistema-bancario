@@ -1,12 +1,13 @@
 """Reglas bancarias. No conoce Tkinter ni escribe SQL."""
 import re
 import secrets
-import sqlite3
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
 
-PATRON_IMPORTE = re.compile(r"[0-9]{1,12}(\.[0-9]{1,2})?")
+from datos import NumeroDuplicado
+
+PATRON_IMPORTE = re.compile(r"[0-9]{1,12}(\.[0-9]{1,2})?|\.[0-9]{1,2}")
 SALDO_MAXIMO_CENTAVOS = 10**15
 
 
@@ -108,7 +109,7 @@ class ServicioBancario:
                 with self._repositorio.transaccion():
                     self._repositorio.insertar_cuenta(numero, titular)
                 return Cuenta(numero, titular, 0)
-            except sqlite3.IntegrityError:
+            except NumeroDuplicado:
                 continue  # número repetido: se genera otro
         raise ErrorBancario("No se pudo generar un número de cuenta. Intenta de nuevo.")
 

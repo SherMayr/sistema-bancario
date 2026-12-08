@@ -40,7 +40,7 @@ Abre una terminal **dentro de la carpeta del proyecto** (la que contiene `main.p
 
     python -m unittest pruebas -v
 
-Resultado esperado: `Ran 11 tests` y `OK`.
+Resultado esperado: `Ran 13 tests` y `OK`.
 
 ## Base de datos
 

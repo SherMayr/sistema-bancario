@@ -3,14 +3,13 @@
     python main.py          -> usa banco.db
     python main.py --demo   -> usa demo.db con clientes ficticios
 """
-import sqlite3
 import sys
 import tkinter as tk
 from pathlib import Path
 from tkinter import messagebox
 
 from banco import ServicioBancario
-from datos import RepositorioBanco
+from datos import ErrorDatos, RepositorioBanco
 from interfaz import AplicacionBancaria
 
 
@@ -36,7 +35,7 @@ def main():
         if modo_demo:
             cargar_datos_ficticios(servicio)
         AplicacionBancaria(raiz, servicio)
-    except sqlite3.Error as error:
+    except ErrorDatos as error:
         raiz.withdraw()
         messagebox.showerror("Error", f"No se pudo abrir la base de datos:\n{error}")
         raiz.destroy()

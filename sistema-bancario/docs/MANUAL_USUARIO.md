@@ -46,7 +46,7 @@ Escribe el importe y pulsa **Retirar**. Puedes retirar hasta el total disponible
 | Correcto | Incorrecto | Motivo |
 |---|---|---|
 | `100` | `-100` | Debe ser positivo |
-| `250.5` o `250.50` | `250.505` | Máximo dos decimales |
+| `250.5`, `250.50` o `.50` | `250.505` | Máximo dos decimales |
 | `1500` | `1,500` o `$1500` | Sin comas ni símbolos |
 
 ## Consultar saldo e historial

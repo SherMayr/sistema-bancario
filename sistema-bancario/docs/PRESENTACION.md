@@ -16,6 +16,7 @@ flowchart LR
 - `RepositorioBanco` guarda y lee con consultas parametrizadas.
 - `Cuenta` y `Movimiento` transportan datos inmutables.
 - `ErrorBancario` y sus subclases representan los rechazos.
+- `ErrorDatos` representa fallas de la base de datos; solo `datos.py` usa `sqlite3`.
 
 ## Ejemplo: un retiro
 

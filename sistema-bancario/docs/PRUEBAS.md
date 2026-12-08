@@ -21,6 +21,10 @@ El recorrido de la ventana se automatizó con un script. La cuenta usada fue 636
 | CP09 | Retirar 749.50 | Saldo $0.00 | Saldo $0.00, 3 movimientos | Aprobado | [captura](evidencia/09_retiro_total.png) |
 | CP10 | Falla simulada al registrar el movimiento | Se revierte el saldo | Saldo e historial intactos | Aprobado | prueba automática |
 | CP11 | Cerrar y volver a abrir | Se conservan saldo e historial | Saldo $0.00, 3 movimientos | Aprobado | [captura](evidencia/11_tras_reiniciar.png) |
+| CP12 | Depositar .50 | Se acepta como \$0.50 | Saldo \$0.50, 1 movimiento | Aprobado | prueba automática |
+
+La prueba automática adicional `test_numero_repetido_genera_otro` comprueba que
+un número de cuenta repetido no se reutiliza.
 
 ## Repetir las pruebas
 
